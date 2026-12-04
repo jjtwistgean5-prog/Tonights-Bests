@@ -17,7 +17,7 @@ img{max-width:100%}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: an observing log — controls strip, a night timeline, three "best of" columns, then the full sortable catalog. Deliberately dark-only, with a red night-vision mode. */
+/* Layout: an observing log — controls strip, a night timeline, three "best of" columns, then the full sortable catalog. Deliberately dark-only. */
 :root{
   color-scheme: dark;
   --bg:#0a0f1d; --panel:#111a2d; --panel2:#17223a; --line:#24304d; --fg:#dde3f0; --muted:#8a95b0; --faint:#5b6684;
@@ -28,13 +28,6 @@ img{max-width:100%}
   --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-:root[data-red]{
-  --bg:#0a0101; --panel:#150303; --panel2:#1d0505; --line:#3a0b0b; --fg:#e2463a; --muted:#9a2d25; --faint:#6a1d18;
-  --accent:#ff5a45; --accent-ink:#1a0000;
-  --gal:#d8402f; --neb:#ff6a55; --pn:#c03526; --clu:#b8382b;
-  --easy:#ff5a45; --good:#d8402f; --hard:#a83224; --no:#5a1812;
-  --s-day:#6a1a14; --s-civil:#4a120e; --s-naut:#320b09; --s-astro:#200605; --s-dark:#0e0202; --moon:#c0392b;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
@@ -51,9 +44,6 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 header h1{font-size:clamp(30px,5vw,48px);line-height:1}
 header h1 span{color:var(--accent)}
 header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
-.redbtn{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:500}
-.redbtn .dot{width:10px;height:10px;border-radius:50%;background:#d22;box-shadow:0 0 8px #d22}
-.redbtn[aria-pressed="true"]{border-color:var(--accent)}
 
 /* controls */
 .controls{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr 1.3fr .9fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -191,7 +181,7 @@ footer strong{color:var(--muted)}
 .detail .entries p{margin:4px 0 0;color:var(--fg);font-size:13.5px;overflow-wrap:anywhere}
 .detail .logbox p.hint{margin:0}
 @media (max-width:820px){.logfields{grid-template-columns:1fr 1fr}.log-grid{grid-template-columns:1fr;gap:18px}}
-@media (prefers-reduced-motion:no-preference){.pick,.row,.redbtn{transition:background .15s,border-color .15s}}
+@media (prefers-reduced-motion:no-preference){.pick,.row{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
@@ -211,7 +201,6 @@ footer strong{color:var(--muted)}
     </div>
     <div class="hdr-actions">
       <div id="account" class="acct" hidden></div>
-      <button class="redbtn" id="redBtn" aria-pressed="false" type="button"><span class="dot"></span>Night vision</button>
     </div>
   </header>
 
@@ -520,7 +509,7 @@ function tonightIn(tz){
 }
 const dc = defaultCity();
 const DEFAULTS = { city:dc, lat:CITIES[dc][1], lon:CITIES[dc][2], tz:CITIES[dc][3], bortle:5, inst:203, minAlt:20,
-                   type:"all", sort:"score", showAll:false, red:false };
+                   type:"all", sort:"score", showAll:false };
 let S = {...DEFAULTS};
 try { const saved = JSON.parse(localStorage.getItem("tb-settings")||"null"); if (saved) S = {...S, ...saved}; } catch {}
 S.date = tonightIn(S.tz);
@@ -1211,18 +1200,12 @@ function initControls(){
   $("table").addEventListener("click", e => { const b = e.target.closest(".row[data-id]"); if (!b) return;
     openId = openId === b.dataset.id ? null : b.dataset.id; renderList(); });
   $("best").addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; openObject(b.dataset.id); });
-  $("redBtn").addEventListener("click", () => { S.red = !S.red; applyRed(); save(); });
 }
 function syncInputs(){
   $("city").value = String(S.city); $("lat").value = S.lat; $("lon").value = S.lon; $("date").value = S.date;
   if (![...$("tz").options].some(o => o.value === S.tz)) $("tz").insertAdjacentHTML("afterbegin", `<option value="${esc(S.tz)}">${esc(S.tz)}</option>`);
   $("tz").value = S.tz; $("bortle").value = String(S.bortle); $("inst").value = String(S.inst);
   $("minAlt").value = S.minAlt; $("minAltV").textContent = S.minAlt + "°"; $("sort").value = S.sort; $("showAll").checked = S.showAll; $("unseenOnly").checked = !!S.unseen;
-  applyRed();
-}
-function applyRed(){
-  if (S.red) document.documentElement.setAttribute("data-red",""); else document.documentElement.removeAttribute("data-red");
-  $("redBtn").setAttribute("aria-pressed", String(S.red));
 }
 
 initControls();
