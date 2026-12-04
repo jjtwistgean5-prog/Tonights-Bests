@@ -135,19 +135,86 @@ header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
 }
 footer{color:var(--faint);font-size:12.5px;max-width:80ch;line-height:1.6}
 footer strong{color:var(--muted)}
+
+/* account + observing log */
+.hdr-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.acct{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-width:0}
+.acct .who{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.ghost{background:none;color:var(--fg);border-color:var(--line);font-weight:500}
+.btn.ghost:hover{border-color:var(--faint)}
+.btn:disabled{opacity:.6;cursor:progress}
+.linkish{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.signin{background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.signin h2{font-size:20px}
+.signin p{margin:4px 0 0;color:var(--muted)}
+.gate{max-width:460px;margin:0 auto;padding-block:clamp(28px,9vh,96px) 0;display:flex;flex-direction:column;gap:14px}
+.gate h1{font-size:clamp(34px,8vw,48px);line-height:1}
+.gate h1 span{color:var(--accent)}
+.gate-sub{margin:0 0 8px;color:var(--muted)}
+.signin form{display:flex;flex-direction:column;gap:14px;max-width:420px}
+.signin .field input{padding:9px 12px;font-size:16px}
+.signin .code{font-family:var(--f-mono);letter-spacing:.25em}
+.signin .seg{align-self:flex-start}
+.signin .authrow{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.signin .msg{margin:0;font-size:14px;color:var(--fg)}
+.signin .msg:empty{display:none}
+.signin .msg.err{color:var(--hard)}
+.logpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.log-cta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.log-cta h2{font-size:20px}
+.log-cta p{margin:4px 0 0;color:var(--muted);max-width:65ch}
+.log-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}
+.log-prog{display:flex;flex-direction:column;gap:8px}
+.log-prog .big{font-family:var(--f-display);font-size:40px;line-height:1;font-weight:700}
+.log-prog .big span{font-size:20px;color:var(--muted);font-weight:500}
+.bar{height:10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.log-recent ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.log-recent li{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.log-recent li .mono{font-size:12.5px;color:var(--muted)}
+.log-recent p{margin:8px 0 0}
+.seen{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;font-family:var(--f-body);font-size:11px;font-weight:600;line-height:18px;color:var(--easy);border:1px solid currentColor;vertical-align:1px}
+.logbox{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.logbox h3{font-size:16px}
+.logbox-head{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.logbox-head .seen{margin-left:6px}
+.logfields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.logfields .notes{grid-column:1/-1}
+.logbox .field input,.logbox .field select,.logbox textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0;font-size:13.5px}
+.logbox textarea{resize:vertical;font:inherit;font-size:13.5px;color:inherit}
+.logactions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.entries li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.entries li > div{min-width:0}
+.detail .entries p{margin:4px 0 0;color:var(--fg);font-size:13.5px;overflow-wrap:anywhere}
+.detail .logbox p.hint{margin:0}
+@media (max-width:820px){.logfields{grid-template-columns:1fr 1fr}.log-grid{grid-template-columns:1fr;gap:18px}}
 @media (prefers-reduced-motion:no-preference){.pick,.row,.redbtn{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<main class="gate" id="gate">
+  <h1>Tonight's <span>Best</span></h1>
+  <p class="gate-sub">Find the galaxies, nebulae and star clusters worth observing tonight.</p>
+  <p class="hint" id="gateMsg" role="status">Loading…</p>
+  <section id="authPanel" class="signin" aria-label="Account" hidden></section>
+</main>
+
+<div class="wrap" id="app" hidden>
   <header>
     <div>
       <h1>Tonight's <span>Best</span></h1>
       <p>Which galaxies, nebulae and clusters are worth your time from where you stand tonight, ranked for your sky and your instrument.</p>
     </div>
-    <button class="redbtn" id="redBtn" aria-pressed="false" type="button"><span class="dot"></span>Night vision</button>
+    <div class="hdr-actions">
+      <div id="account" class="acct" hidden></div>
+      <button class="redbtn" id="redBtn" aria-pressed="false" type="button"><span class="dot"></span>Night vision</button>
+    </div>
   </header>
+
 
   <section class="controls" aria-label="Observing setup">
     <div class="field wide">
@@ -207,6 +274,8 @@ footer strong{color:var(--muted)}
 
   <section class="best" id="best" aria-label="Top picks"></section>
 
+  <section class="logpanel" id="logPanel" aria-label="Observing log" hidden></section>
+
   <section style="display:flex;flex-direction:column;gap:12px">
     <div class="list-head">
       <div><h2>Full catalog</h2><span class="hint" id="count"></span></div>
@@ -220,6 +289,7 @@ footer strong{color:var(--muted)}
           <option value="alt">Highest first</option>
         </select>
         <label class="toggle"><input type="checkbox" id="showAll">Show unobservable</label>
+        <label class="toggle" id="unseenWrap" hidden><input type="checkbox" id="unseenOnly">Not yet seen</label>
       </div>
     </div>
     <div class="table" id="table"></div>
@@ -230,6 +300,7 @@ footer strong{color:var(--muted)}
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
 "use strict";
@@ -687,7 +758,10 @@ function renderBest(){
 const FILTERS = [["all","All"],["gal","Galaxies"],["neb","Nebulae"],["pn","Planetaries"],["clu","Clusters"]];
 function renderList(){
   const q = $("q").value.trim().toLowerCase();
+  const seen = seenSet();
   let rows = R.results.filter(r => {
+    if (r.o.id === openId) return true;
+    if (S.unseen && user && seen.has(r.o.id)) return false;
     if (S.type !== "all" && r.T.cat !== S.type) return false;
     if (q && !(`${r.o.id} ${r.o.name} ${r.o.con} ${r.T.label}`.toLowerCase().includes(q.replace(/^m\s+/,"m")))) return false;
     if (!S.showAll && !q && !(r.best && r.best.m >= 0)) return false;
@@ -708,7 +782,7 @@ function renderList(){
     const o = r.o, size = o.maj === o.min ? `${o.maj}′` : `${o.maj}×${o.min}′`;
     const dimmed = !(r.best && r.best.m >= 0);
     return `<button class="row${dimmed ? " dim" : ""}" type="button" data-id="${esc(o.id)}" aria-expanded="${openId === o.id}">
-      <span class="nm">${esc(o.name || o.id)}<small>${esc(o.name ? o.id + " · " : "")}${esc(o.con)}</small></span>
+      <span class="nm">${esc(o.name || o.id)}${user && seen.has(o.id) ? `<span class="seen">Seen</span>` : ""}<small>${esc(o.name ? o.id + " · " : "")}${esc(o.con)}</small></span>
       <span class="ty">${typeDot(r)}${esc(r.T.label)}</span>
       <span class="mono mag">${o.mag.toFixed(1)} · ${size}</span>
       <span class="mono when">${esc(whenText(r))}</span>
@@ -762,7 +836,341 @@ function detail(r){
         <dt>Moon distance</dt><dd>${Math.round(r.best.ms)}°</dd>` : ""}
       </dl>
       <p>${esc(tips[r.grade] + extra)}</p>
+    </div>${logSection(o)}</div>`;
+}
+
+/* ---------- Observing log (Supabase) ---------- */
+const MESSIER = OBJ.filter(o => /^M\d+$/.test(o.id)).map(o => o.id);
+let sb = null, user = null, LOG = [], logState = "idle"; // idle | loading | ready | error
+let delArm = null;
+const seenSet = () => new Set(LOG.map(x => x.object_id));
+const instLabel = () => (INST.find(x => x[0] === S.inst) || [0, ""])[1];
+const siteLabel = () => S.city >= 0 && CITIES[S.city] ? CITIES[S.city][0] : `${Number(S.lat).toFixed(2)}, ${Number(S.lon).toFixed(2)}`;
+const fmtDate = d => { try { return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric", timeZone:"UTC"}); } catch { return d; } };
+const objName = id => { const o = OBJ.find(x => x.id === id); return o ? (o.name ? `${o.name} (${o.id})` : o.id) : id; };
+const sortLog = () => LOG.sort((a, b) => String(b.observed_on).localeCompare(String(a.observed_on)) || String(b.created_at || "").localeCompare(String(a.created_at || "")));
+
+// The planner stays hidden until someone is logged in.
+function setGate(on){ $("gate").hidden = !on; $("app").hidden = on; if (on) window.scrollTo(0, 0); }
+function gateError(){
+  setGate(true);
+  $("gateMsg").hidden = false;
+  $("gateMsg").innerHTML = `Couldn't reach the login service. Check your connection, then <button type="button" class="linkish" data-act="reload-page">try again</button>.`;
+}
+async function initAccount(){
+  let cfg = null;
+  try { const res = await fetch("/api/config", {cache:"no-store"}); if (res.ok) cfg = await res.json(); else if (res.status >= 500) return gateError(); }
+  catch { return gateError(); }
+  if (!cfg || !cfg.url || !cfg.anonKey){ console.info("Observing log is off: Supabase is not configured for this site."); setGate(false); return; }
+  if (!window.supabase || !window.supabase.createClient) return gateError();
+  try { sbCfg = cfg; sb = window.supabase.createClient(cfg.url, cfg.anonKey, {auth:{detectSessionInUrl:false}}); } catch (err) { console.warn("Supabase setup failed", err); sb = null; return gateError(); }
+  const { data } = await sb.auth.getSession();
+  await acceptSession(data && data.session, true);
+  // Supabase advises against calling it again inside this callback, so defer.
+  sb.auth.onAuthStateChange((evt, session) => { if (evt !== "INITIAL_SESSION") setTimeout(() => acceptSession(session), 0); });
+}
+// A session only counts once the database confirms that both the password and the code were checked.
+async function acceptSession(session, force){
+  if (flow) return; // a login is in progress; finishAuth decides
+  if (!session){ setUser(null, force); return; }
+  if (user && user.id === session.user.id) return;
+  const { data, error } = await sb.rpc("is_login_verified");
+  if (flow) return;
+  if (!error && data !== true){ await sb.auth.signOut({scope:"local"}); setUser(null, true); return; }
+  setUser(session.user, true);
+}
+
+/* ---------- Sign up, log in, emailed code ---------- */
+let sbCfg = null, flow = null, coolUntil = 0;
+// flow: { mode: "signup" | "login" | "reset", step: "start" | "code", email, password, codeOk }
+const MIN_PW = 8;
+function authError(err){
+  const c = err.code || "", m = err.message || "Something went wrong.";
+  if (c === "invalid_credentials" || /invalid login/i.test(m)) return "That email and password don't match. Try again or reset your password.";
+  if (c === "otp_expired" || /token has expired|invalid token/i.test(m)) return "That code is wrong or has expired. Check the newest email, or send a new code.";
+  if (c === "email_address_not_authorized" || /not authorized/i.test(m)) return "This site can't email that address yet. The site owner needs to set up an email service in Supabase.";
+  if (err.status === 429) return "Too many emails or attempts. Wait a while and try again.";
+  if (c === "user_already_exists") return "That email already has an account. Log in instead.";
+  if (err.name === "AuthRetryableFetchError" || /failed to fetch/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
+  return m;
+}
+function openAuth(mode){
+  flow = { mode, step:"start", email: flow ? flow.email : "", password:"", codeOk:false };
+  $("gateMsg").hidden = true;
+  renderAuth();
+}
+function closeAuth(){ flow = null; $("authPanel").hidden = true; $("authPanel").innerHTML = ""; }
+function renderAuth(msg, isErr){
+  const p = $("authPanel"), f = flow;
+  p.hidden = false;
+  const pw = (id, lbl, ac) => `<label class="field"><span class="label">${lbl}</span><input id="${id}" type="password" autocomplete="${ac}" ${ac === "new-password" ? `minlength="${MIN_PW}"` : ""} required></label>`;
+  const status = `<p class="msg${isErr ? " err" : ""}" id="authMsg" role="status">${esc(msg || "")}</p>`;
+  if (f.step === "code"){
+    p.innerHTML = `<div><h2>Enter your verification code</h2><p>We sent a code to <strong>${esc(f.email)}</strong>. Check your spam folder if you don't see it.</p></div>
+      <form id="authForm" novalidate>
+        <label class="field"><span class="label">Verification code</span><input id="authCode" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+        ${f.mode === "reset" ? pw("authPw", "New password", "new-password") + pw("authPw2", "Repeat new password", "new-password") : ""}
+        ${status}
+        <div class="authrow"><button class="btn" type="submit">${f.mode === "reset" ? "Save password and log in" : "Verify and log in"}</button>
+        <button class="btn ghost" type="button" data-act="auth-cancel">Back</button>
+        <button class="linkish" type="button" data-act="auth-resend">Send a new code</button></div>
+      </form>`;
+    $("authCode").focus({preventScroll:true});
+    return;
+  }
+  const up = f.mode === "signup", reset = f.mode === "reset";
+  p.innerHTML = `<div class="seg" role="group" aria-label="Account"><button type="button" data-act="signup" aria-pressed="${up}">Sign up</button><button type="button" data-act="login" aria-pressed="${!up}">Log in</button></div>
+    <div><h2>${up ? "Create your account" : reset ? "Reset your password" : "Log in"}</h2><p>${up ? "Your email is your username. Choose your own password." : reset ? "We'll email you a code so you can choose a new password." : "After your password, we'll email you a code to confirm it's you."}</p></div>
+    <form id="authForm" novalidate>
+      <label class="field"><span class="label">Email (your username)</span><input id="authEmail" type="email" autocomplete="username" value="${esc(f.email)}" placeholder="you@example.com" required></label>
+      ${reset ? "" : pw("authPw", up ? `Password (at least ${MIN_PW} characters)` : "Password", up ? "new-password" : "current-password")}
+      ${up ? pw("authPw2", "Repeat password", "new-password") : ""}
+      ${status}
+      <div class="authrow"><button class="btn" type="submit">${up ? "Create account" : reset ? "Email me a code" : "Continue"}</button>
+      ${reset ? `<button class="btn ghost" type="button" data-act="auth-cancel">Back</button>` : ""}
+      ${f.mode === "login" ? `<button class="linkish" type="button" data-act="reset">Forgot password?</button>` : ""}</div>
+    </form>`;
+  $(f.email && !reset ? "authPw" : "authEmail").focus({preventScroll:true});
+}
+function authMsg(text, isErr){ const m = $("authMsg"); if (m){ m.textContent = text; m.classList.toggle("err", !!isErr); } }
+// Checks the password in a separate throwaway session, so a password alone never signs this page in.
+async function checkPassword(email, password){
+  const tmp = window.supabase.createClient(sbCfg.url, sbCfg.anonKey, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:"tb-password-check"}});
+  const { error } = await tmp.auth.signInWithPassword({ email, password });
+  if (error) return error;
+  const r = await tmp.rpc("confirm_password");
+  await tmp.auth.signOut({scope:"local"});
+  if (r.error || r.data !== true) return { message:"Login isn't fully set up: run the latest schema.sql in Supabase." };
+  return null;
+}
+function sendCode(f){
+  if (f.mode === "signup") return sb.auth.resend({ type:"signup", email:f.email });
+  if (f.mode === "reset") return sb.auth.resetPasswordForEmail(f.email);
+  return sb.auth.signInWithOtp({ email:f.email, options:{ shouldCreateUser:false } });
+}
+// Returns an error, or null once the code screen should show.
+async function startAuth(f){
+  if (f.mode === "signup"){
+    const { data, error } = await sb.auth.signUp({ email:f.email, password:f.password });
+    if (error) return error;
+    if (data.user && data.user.identities && !data.user.identities.length) return { code:"user_already_exists" };
+    if (!data.session) return null;                 // confirmation code is on its way
+    await sb.auth.signOut({scope:"local"});          // email confirmation is switched off: use the login code
+    f.mode = "login";
+  }
+  if (f.mode === "login"){
+    const err = await checkPassword(f.email, f.password);
+    if (err && err.code === "email_not_confirmed") f.mode = "signup"; // never finished signing up: resend that code
+    else if (err) return err;
+  }
+  return (await sendCode(f)).error;
+}
+async function finishAuth(f, code){
+  if (!f.codeOk){
+    const { error } = await sb.auth.verifyOtp({ email:f.email, token:code, type: f.mode === "reset" ? "recovery" : "email" });
+    if (error) return error;
+    f.codeOk = true; // codes work once, so a retry must not send it again
+  }
+  if (f.mode === "reset" && !f.pwSaved){
+    const { error } = await sb.auth.updateUser({ password:f.password });
+    if (error && error.code !== "same_password") return error;
+    f.pwSaved = true;
+  }
+  let done = f.mode === "login" ? await sb.rpc("finish_login") : { data:false };
+  if (done.error) return done.error;
+  if (done.data !== true){ // sign-up and reset check the password here; a slow login checks it again
+    const err = await checkPassword(f.email, f.password);
+    if (err) return err;
+    done = await sb.rpc("finish_login");
+    if (done.error) return done.error;
+    if (done.data !== true) return { message:"Couldn't confirm this login. Go back and log in again." };
+  }
+  return null;
+}
+async function submitAuth(form){
+  const f = flow, btn = form.querySelector("button[type=submit]");
+  const val = id => $(id) ? $(id).value : "";
+  if (f.step === "start"){
+    f.email = val("authEmail").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return authMsg("Enter a valid email address, like you@example.com.", true);
+  }
+  if ($("authPw")){
+    const pw = val("authPw");
+    if (!pw) return authMsg("Enter your password.", true);
+    if ($("authPw2")){
+      if (pw.length < MIN_PW) return authMsg(`Use at least ${MIN_PW} characters for your password.`, true);
+      if (pw !== val("authPw2")) return authMsg("The two passwords don't match.", true);
+    }
+    f.password = pw;
+  }
+  const code = val("authCode").replace(/\s/g, "");
+  if (f.step === "code" && !/^\d{6,10}$/.test(code)) return authMsg("Enter the code from the email. It's all numbers.", true);
+  btn.disabled = true; authMsg(f.step === "code" ? "Checking your code…" : "One moment…");
+  let err;
+  try { err = f.step === "code" ? await finishAuth(f, code) : await startAuth(f); } catch (e) { err = e; }
+  if (flow !== f){ if (f.codeOk && !user) await sb.auth.signOut({scope:"local"}); return; } // cancelled meanwhile
+  btn.disabled = false;
+  if (err) return authMsg(authError(err), true);
+  if (f.step === "start"){ f.step = "code"; coolUntil = Date.now() + 60000; renderAuth(); return; }
+  const { data } = await sb.auth.getSession();
+  f.password = ""; closeAuth();
+  setUser(data.session ? data.session.user : null, true);
+}
+async function cancelAuth(){
+  const f = flow; openAuth("login");
+  if (f && f.codeOk) await sb.auth.signOut({scope:"local"});
+}
+async function resendCode(){
+  const f = flow, left = Math.ceil((coolUntil - Date.now())/1000);
+  if (left > 0) return authMsg(`You can send a new code in ${left} seconds.`);
+  coolUntil = Date.now() + 60000; authMsg("Sending…");
+  const { error } = await sendCode(f);
+  if (flow !== f) return;
+  if (error){ coolUntil = 0; authMsg(authError(error), true); } else authMsg("New code sent. Use the newest email.");
+}
+function setUser(u, force){
+  const same = ((user && user.id) || null) === ((u && u.id) || null);
+  user = u;
+  if (!same){ LOG = []; logState = user ? "loading" : "idle"; if (user) loadLog(); }
+  if (same && !force) return;
+  if (user) closeAuth(); else if (!flow) openAuth("login");
+  setGate(!user);
+  renderAccount(); renderLogPanel(); renderList();
+}
+async function loadLog(){
+  const uid = user.id;
+  const { data, error } = await sb.from("observations")
+    .select("id,object_id,observed_on,site,instrument,seeing,transparency,notes,created_at")
+    .order("observed_on", {ascending:false}).order("created_at", {ascending:false}).limit(5000);
+  if (!user || user.id !== uid) return;
+  if (error){ logState = "error"; console.warn("Loading the observing log failed", error); }
+  else { LOG = data || []; logState = "ready"; }
+  renderLogPanel(); renderList();
+}
+function renderAccount(){
+  const el = $("account");
+  el.hidden = !sb;
+  $("unseenWrap").hidden = !user;
+  if (!sb) return;
+  el.innerHTML = user
+    ? `<span class="who" title="${esc(user.email || "")}">${esc(user.email || "Signed in")}</span><button type="button" class="btn ghost sm" data-act="signout">Log out</button>`
+    : `<button type="button" class="btn ghost sm" data-act="login">Log in</button><button type="button" class="btn sm" data-act="signup">Sign up</button>`;
+}
+function renderLogPanel(){
+  const p = $("logPanel");
+  p.hidden = !sb;
+  if (!sb) return;
+  if (!user){
+    p.innerHTML = `<div class="log-cta"><div><h2>Keep an observing log</h2><p>Create a free account to mark objects as observed, record your conditions and notes, and track your progress through the 110 Messier objects.</p></div><div class="hdr-actions"><button type="button" class="btn ghost" data-act="login">Log in</button><button type="button" class="btn" data-act="signup">Sign up</button></div></div>`;
+    return;
+  }
+  if (logState === "loading"){ p.innerHTML = `<div class="log-cta"><p>Loading your observing log…</p></div>`; return; }
+  if (logState === "error"){
+    p.innerHTML = `<div class="log-cta"><div><h2>Couldn't load your log</h2><p>Check your connection and try again. If this keeps happening, the observations table may not be set up in Supabase yet.</p></div><button type="button" class="btn" data-act="reload-log">Try again</button></div>`;
+    return;
+  }
+  const seen = seenSet(), mSeen = MESSIER.filter(id => seen.has(id)).length;
+  const pct = Math.round(mSeen / MESSIER.length * 100);
+  const recent = LOG.slice(0, 5);
+  p.innerHTML = `<div class="log-grid">
+    <div class="log-prog">
+      <span class="label">Messier progress</span>
+      <div class="big">${mSeen}<span> of ${MESSIER.length}</span></div>
+      <div class="bar" role="progressbar" aria-label="Messier objects observed" aria-valuemin="0" aria-valuemax="${MESSIER.length}" aria-valuenow="${mSeen}"><i style="width:${pct}%"></i></div>
+      <span class="hint">${LOG.length} observation${LOG.length === 1 ? "" : "s"} of ${seen.size} object${seen.size === 1 ? "" : "s"} in your log</span>
+    </div>
+    <div class="log-recent"><span class="label">Recent observations</span>
+      ${recent.length
+        ? `<ul>${recent.map(x => `<li><button type="button" class="linkish" data-open="${esc(x.object_id)}">${esc(objName(x.object_id))}</button><span class="mono">${esc(fmtDate(x.observed_on))}</span>${x.site ? `<span class="hint">${esc(x.site)}</span>` : ""}</li>`).join("")}</ul>`
+        : `<p class="hint">Nothing logged yet. Open any object in the catalog below and click <strong>Save observation</strong>.</p>`}
     </div></div>`;
+}
+function logSection(o){
+  if (!sb) return "";
+  if (!user) return `<div class="logbox"><p class="hint">Seen it? <button type="button" class="linkish" data-act="login">Log in</button> to add it to your observing log.</p></div>`;
+  if (logState !== "ready") return "";
+  const mine = LOG.filter(x => x.object_id === o.id);
+  const rating = (name, lbl) => `<label class="field"><span class="label">${lbl}</span><select name="${name}" id="log-${name}"><option value="">–</option>${[1,2,3,4,5].map(n => `<option value="${n}">${n}${n === 1 ? " · poor" : n === 5 ? " · excellent" : ""}</option>`).join("")}</select></label>`;
+  const entry = x => `<li><div><span class="mono">${esc(fmtDate(x.observed_on))}</span>${x.site ? ` · ${esc(x.site)}` : ""}${x.instrument ? ` · ${esc(x.instrument)}` : ""}${x.seeing ? ` · seeing ${x.seeing}/5` : ""}${x.transparency ? ` · transparency ${x.transparency}/5` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}</div><button type="button" class="btn ghost sm" data-act="del" data-id="${esc(x.id)}">Delete</button></li>`;
+  return `<div class="logbox">
+    <form class="logForm" data-obj="${esc(o.id)}" novalidate>
+      <div class="logbox-head"><h3>Log an observation</h3>${mine.length ? `<span class="seen">Seen ${mine.length}×</span>` : ""}</div>
+      <div class="logfields">
+        <label class="field"><span class="label">Date</span><input name="observed_on" id="log-date" type="date" required value="${esc(S.date)}"></label>
+        <label class="field"><span class="label">Site</span><input name="site" id="log-site" maxlength="120" value="${esc(siteLabel())}"></label>
+        <label class="field"><span class="label">Instrument</span><input name="instrument" id="log-inst" maxlength="80" value="${esc(instLabel())}"></label>
+        ${rating("seeing", "Seeing")}${rating("transparency", "Transparency")}
+        <label class="field notes"><span class="label">Notes</span><textarea name="notes" id="log-notes" rows="2" maxlength="2000" placeholder="What did you see? Magnification, filter, details you noticed…"></textarea></label>
+      </div>
+      <div class="logactions"><button class="btn" type="submit">Save observation</button><span class="hint" role="status" data-status></span></div>
+    </form>
+    ${mine.length ? `<ul class="entries">${mine.map(entry).join("")}</ul>` : ""}
+  </div>`;
+}
+function openObject(id){
+  openId = id; S.type = "all"; $("q").value = "";
+  [...$("typeSeg").children].forEach(x => x.setAttribute("aria-pressed", x.dataset.k === "all"));
+  renderList();
+  const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if (row) row.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function initLogEvents(){
+  $("unseenOnly").addEventListener("change", e => { S.unseen = e.target.checked; save(); renderList(); });
+  document.addEventListener("click", async e => {
+    const a = e.target.closest("[data-act],[data-open]");
+    if (!a) return;
+    if (a.dataset.open){ openObject(a.dataset.open); return; }
+    const act = a.dataset.act;
+    if (act === "signup" || act === "login" || act === "reset"){
+      if ($("authEmail") && flow) flow.email = $("authEmail").value.trim();
+      openAuth(act);
+    } else if (act === "auth-cancel"){
+      cancelAuth();
+    } else if (act === "reload-page"){
+      location.reload();
+    } else if (act === "auth-resend"){
+      resendCode();
+    } else if (act === "signout"){
+      a.disabled = true;
+      const { error } = await sb.auth.signOut({scope:"local"});
+      if (error){ a.disabled = false; console.warn(error); }
+      setUser(null);
+    } else if (act === "reload-log"){
+      logState = "loading"; renderLogPanel(); loadLog();
+    } else if (act === "del"){
+      const id = a.dataset.id;
+      if (delArm !== id){
+        delArm = id; a.textContent = "Confirm delete";
+        setTimeout(() => { if (delArm === id){ delArm = null; if (a.isConnected) a.textContent = "Delete"; } }, 4000);
+        return;
+      }
+      delArm = null; a.disabled = true; a.textContent = "Deleting…";
+      const { error } = await sb.from("observations").delete().eq("id", id);
+      if (error){ a.disabled = false; a.textContent = "Delete failed. Try again"; console.warn(error); return; }
+      LOG = LOG.filter(x => x.id !== id); renderLogPanel(); renderList();
+    }
+  });
+  document.addEventListener("submit", async e => {
+    const f = e.target;
+    if (f.id === "authForm"){
+      e.preventDefault();
+      if (flow && !f.querySelector("button[type=submit]").disabled) submitAuth(f);
+    } else if (f.classList.contains("logForm")){
+      e.preventDefault();
+      const fd = new FormData(f), st = f.querySelector("[data-status]"), btn = f.querySelector("button[type=submit]");
+      const txt = v => String(v || "").trim() || null, num = v => v ? Number(v) : null;
+      const row = { object_id: f.dataset.obj, observed_on: fd.get("observed_on"), site: txt(fd.get("site")),
+                    instrument: txt(fd.get("instrument")), seeing: num(fd.get("seeing")),
+                    transparency: num(fd.get("transparency")), notes: txt(fd.get("notes")) };
+      if (!row.observed_on){ st.textContent = "Choose the date you observed it."; return; }
+      btn.disabled = true; st.textContent = "Saving…";
+      const { data, error } = await sb.from("observations").insert(row).select().single();
+      if (error){ btn.disabled = false; st.textContent = "Couldn't save. Check your connection and try again."; console.warn(error); return; }
+      LOG.push(data); sortLog(); renderLogPanel(); renderList();
+      const s2 = document.querySelector(`.logForm[data-obj="${CSS.escape(row.object_id)}"] [data-status]`);
+      if (s2) s2.textContent = "Saved to your log.";
+    }
+  });
 }
 
 function renderAll(){ setTz(S.tz); compute(); renderNight(); renderBest(); renderList(); }
@@ -802,16 +1210,14 @@ function initControls(){
   $("showAll").addEventListener("change", e => { S.showAll = e.target.checked; save(); renderList(); });
   $("table").addEventListener("click", e => { const b = e.target.closest(".row[data-id]"); if (!b) return;
     openId = openId === b.dataset.id ? null : b.dataset.id; renderList(); });
-  $("best").addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return;
-    openId = b.dataset.id; S.type = "all"; $("q").value = ""; [...$("typeSeg").children].forEach(x => x.setAttribute("aria-pressed", x.dataset.k === "all"));
-    renderList(); const row = document.querySelector(`.row[data-id="${CSS.escape(openId)}"]`); if (row) row.scrollIntoView({behavior:"smooth", block:"center"}); });
+  $("best").addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; openObject(b.dataset.id); });
   $("redBtn").addEventListener("click", () => { S.red = !S.red; applyRed(); save(); });
 }
 function syncInputs(){
   $("city").value = String(S.city); $("lat").value = S.lat; $("lon").value = S.lon; $("date").value = S.date;
   if (![...$("tz").options].some(o => o.value === S.tz)) $("tz").insertAdjacentHTML("afterbegin", `<option value="${esc(S.tz)}">${esc(S.tz)}</option>`);
   $("tz").value = S.tz; $("bortle").value = String(S.bortle); $("inst").value = String(S.inst);
-  $("minAlt").value = S.minAlt; $("minAltV").textContent = S.minAlt + "°"; $("sort").value = S.sort; $("showAll").checked = S.showAll;
+  $("minAlt").value = S.minAlt; $("minAltV").textContent = S.minAlt + "°"; $("sort").value = S.sort; $("showAll").checked = S.showAll; $("unseenOnly").checked = !!S.unseen;
   applyRed();
 }
 function applyRed(){
@@ -820,7 +1226,9 @@ function applyRed(){
 }
 
 initControls();
+initLogEvents();
 renderAll();
+initAccount();
 })();
 </script>
 </body>
